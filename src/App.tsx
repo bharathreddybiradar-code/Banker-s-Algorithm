@@ -13,7 +13,7 @@ import { SimulatorPage } from './pages/SimulatorPage';
 export const App: React.FC = () => {
   return (
     <SimulatorProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <SidebarLayout>
           <Routes>
             <Route path="/" element={<DashboardPage />} />
