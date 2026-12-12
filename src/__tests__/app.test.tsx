@@ -52,7 +52,7 @@ describe('BankerSim UI Integration', () => {
     expect(screen.getByLabelText('Need Matrix P0 A: 7')).toBeInTheDocument();
 
     // Start Simulation
-    await user.click(screen.getByRole('button', { name: /Start Simulation/i }));
+    await user.click(screen.getByRole('button', { name: /^Start Simulation$/i }));
     expect(screen.getByText(/Step 1 of 14/i)).toBeInTheDocument();
 
     const nextBtn = screen.getByRole('button', { name: /Next Step/i });
@@ -60,19 +60,27 @@ describe('BankerSim UI Integration', () => {
 
     // Step 1 -> Evaluate P0 (Cannot execute)
     await user.click(nextBtn);
-    expect(screen.getByText(/Evaluate P0 — Cannot Execute/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 3, name: /Evaluate P0 — Cannot Execute/i })
+    ).toBeInTheDocument();
 
     // Step 2 -> Evaluate P1 (Eligible)
     await user.click(nextBtn);
-    expect(screen.getByText(/Evaluate P1 — Eligible/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 3, name: /Evaluate P1 — Eligible/i })
+    ).toBeInTheDocument();
 
     // Step 3 -> Execute P1 -> Work updates to [5, 3, 2]
     await user.click(nextBtn);
-    expect(screen.getByText(/Execute P1 & Release Resources/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 3, name: /Execute P1 & Release Resources/i })
+    ).toBeInTheDocument();
 
     // Previous Step genuinely restores Step 2
     await user.click(prevBtn);
-    expect(screen.getByText(/Evaluate P1 — Eligible/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 3, name: /Evaluate P1 — Eligible/i })
+    ).toBeInTheDocument();
 
     // Advance to final step -> verify SAFE STATE and safe sequence
     for (let i = 0; i < 11; i++) {
@@ -98,6 +106,6 @@ describe('BankerSim UI Integration', () => {
     expect(
       screen.getByText(/Allocation for P0, Resource A \(9\) cannot exceed its maximum demand \(7\)/i)
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Start Simulation/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^Start Simulation$/i })).toBeDisabled();
   });
 });

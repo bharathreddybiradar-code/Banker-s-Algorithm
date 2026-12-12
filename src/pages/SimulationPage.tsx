@@ -141,16 +141,16 @@ export const SimulationPage: React.FC = () => {
   const isFinalStep = simResult ? stepIndex === simResult.steps.length - 1 : false;
 
   return (
-    <div className="space-y-8 py-4">
-      {/* Page Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+    <div className="space-y-6">
+      {/* Page Title & Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
             Banker&apos;s Algorithm Simulation
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Configure your processes and resources, inspect the Need matrix, and step through the
-            Safety Algorithm.
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Configure matrices, inspect Need = Maximum − Allocation, and step through the safety
+            check visually.
           </p>
         </div>
 
@@ -158,32 +158,50 @@ export const SimulationPage: React.FC = () => {
           <button
             type="button"
             onClick={handleLoadSampleData}
-            className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition-colors"
           >
-            <FileSpreadsheet className="h-4 w-4" />
+            <FileSpreadsheet className="h-4 w-4 text-[#0A36FF]" />
             Load Sample Data
           </button>
 
           <button
             type="button"
-            onClick={handleClearInputs}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+            onClick={handleCalculateNeed}
+            disabled={!validation.valid}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 disabled:opacity-40 transition-colors"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <Calculator className="h-4 w-4 text-[#0A36FF]" />
+            Calculate Need
+          </button>
+
+          <button
+            type="button"
+            onClick={handleClearInputs}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition-colors"
+          >
+            <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
             Clear Matrices
+          </button>
+
+          <button
+            type="button"
+            onClick={handleStartSimulation}
+            disabled={!validation.valid}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0A36FF] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          >
+            <Play className="h-3.5 w-3.5" />
+            Start Simulation
           </button>
         </div>
       </div>
 
-      {/* Section 3: Input Section */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-5">
-        <h2 className="text-base font-semibold text-slate-900">1. System Configuration</h2>
-
+      {/* System Configuration Bar */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div>
             <label
               htmlFor="num-processes"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
+              className="block text-xs font-semibold text-slate-600 mb-1.5"
             >
               Number of Processes ({MIN_PROCESSES}–{MAX_PROCESSES})
             </label>
@@ -197,14 +215,14 @@ export const SimulationPage: React.FC = () => {
                 const n = parseInt(e.target.value, 10);
                 if (!Number.isNaN(n)) handleProcessCountChange(n);
               }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-100"
             />
           </div>
 
           <div>
             <label
               htmlFor="num-resources"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
+              className="block text-xs font-semibold text-slate-600 mb-1.5"
             >
               Number of Resource Types ({MIN_RESOURCES}–{MAX_RESOURCES})
             </label>
@@ -218,12 +236,12 @@ export const SimulationPage: React.FC = () => {
                 const n = parseInt(e.target.value, 10);
                 if (!Number.isNaN(n)) handleResourceCountChange(n);
               }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 font-mono text-sm text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-100"
             />
           </div>
 
           <div>
-            <span className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <span className="block text-xs font-semibold text-slate-600 mb-1.5">
               Available Resources
             </span>
             <div className="flex flex-wrap gap-2">
@@ -233,12 +251,15 @@ export const SimulationPage: React.FC = () => {
                   (e) => e.scope === 'available' && e.resourceIndex === j
                 );
                 return (
-                  <div key={`av-${j}`} className="flex items-center gap-1">
+                  <div
+                    key={`av-${j}`}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/60 px-2.5 py-1"
+                  >
                     <label
                       htmlFor={`avail-input-${j}`}
                       className="text-xs font-mono font-semibold text-slate-600"
                     >
-                      {rName}:
+                      {rName}
                     </label>
                     <input
                       id={`avail-input-${j}`}
@@ -251,10 +272,10 @@ export const SimulationPage: React.FC = () => {
                         updateAvailable(j, raw.trim() === '' ? NaN : Number(raw));
                       }}
                       aria-label={`Available ${rName}`}
-                      className={`h-9 w-14 rounded-lg border text-center font-mono text-sm focus:outline-hidden ${
+                      className={`h-7 w-12 rounded-lg border text-center font-mono text-sm focus:outline-hidden ${
                         err
                           ? 'border-red-400 bg-red-50 text-red-700'
-                          : 'border-slate-300 bg-white text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-100'
+                          : 'border-slate-200 bg-white text-slate-900 focus:border-blue-600'
                       }`}
                     />
                   </div>
@@ -265,33 +286,12 @@ export const SimulationPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Section 4: Allocation, Maximum, and Need Matrices */}
+      {/* Three Separate Data Tables */}
       <section className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-semibold text-slate-900">
-              2. Allocation, Maximum &amp; Need Matrices
-            </h2>
-            <p className="text-xs text-slate-500">
-              Formula: <code className="font-mono font-semibold text-blue-700">Need = Maximum - Allocation</code>
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleCalculateNeed}
-            disabled={!validation.valid}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors self-start sm:self-auto"
-          >
-            <Calculator className="h-4 w-4 text-blue-600" />
-            Calculate Need
-          </button>
-        </div>
-
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <MatrixTable
             title="Allocation Matrix"
-            subtitle="Currently allocated resources per process"
+            subtitle="Currently allocated resources"
             processNames={config.processNames}
             resourceNames={config.resourceNames}
             matrix={config.allocation}
@@ -302,7 +302,7 @@ export const SimulationPage: React.FC = () => {
 
           <MatrixTable
             title="Maximum Matrix"
-            subtitle="Maximum resource demand per process"
+            subtitle="Maximum resource demand"
             processNames={config.processNames}
             resourceNames={config.resourceNames}
             matrix={config.max}
@@ -313,7 +313,7 @@ export const SimulationPage: React.FC = () => {
 
           <MatrixTable
             title="Need Matrix"
-            subtitle="Remaining Need = Maximum − Allocation"
+            subtitle="Need = Maximum − Allocation"
             processNames={config.processNames}
             resourceNames={config.resourceNames}
             matrix={validation.computedNeed}
@@ -321,21 +321,17 @@ export const SimulationPage: React.FC = () => {
           />
         </div>
 
-        {/* Simple Need Calculation Explanation */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs text-slate-700 space-y-1">
-          <div className="font-semibold text-slate-900">
-            How Need is Calculated (Example):
+        {/* Formula Explanation Card */}
+        <div className="rounded-2xl border border-slate-200 bg-white px-5 py-3.5 shadow-2xs text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <strong className="text-slate-900">Example:</strong> Maximum = 7, Allocation = 0 →{' '}
+            <code className="font-mono font-semibold text-[#0A36FF]">Need = 7 - 0 = 7</code>
           </div>
-          <p>
-            If a process has <strong>Maximum = 7</strong> and <strong>Allocation = 0</strong>, then{' '}
-            <code className="font-mono font-semibold text-blue-700">Need = 7 - 0 = 7</code>. This
-            means the process still needs 7 more instances to finish.
-          </p>
           {needNotice && (
-            <p className="pt-1 font-medium text-blue-700 flex items-center gap-1.5">
+            <div className="font-medium text-[#0A36FF] flex items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
               {needNotice}
-            </p>
+            </div>
           )}
         </div>
 
@@ -343,7 +339,7 @@ export const SimulationPage: React.FC = () => {
         {!validation.valid && (
           <div
             role="alert"
-            className="rounded-xl border border-red-200 bg-red-50 p-4 space-y-1.5"
+            className="rounded-2xl border border-red-200 bg-red-50 p-4 space-y-1.5"
           >
             <div className="flex items-center gap-2 text-sm font-semibold text-red-700">
               <AlertCircle className="h-4 w-4 shrink-0" />
@@ -358,116 +354,101 @@ export const SimulationPage: React.FC = () => {
         )}
       </section>
 
-      {/* Section 5: Simulation Section */}
-      <section className="space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div>
-            <h2 className="text-base font-semibold text-slate-900">
-              3. Safety Algorithm Simulation
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Run Banker&apos;s Safety Algorithm to step through each process evaluation and verify
-              whether the system is safe.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleStartSimulation}
-            disabled={!validation.valid}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-          >
-            <Play className="h-4 w-4" />
-            Start Simulation
-          </button>
-        </div>
-
-        {simResult && currentSnapshot && (
-          <div className="space-y-5">
-            {/* Simple Controls */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3.5 shadow-xs">
-              <div className="text-sm font-semibold text-slate-900">
+      {/* Simulation & Flowchart Section */}
+      {simResult && currentSnapshot && (
+        <section className="space-y-5">
+          {/* Controls Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 shadow-xs">
+            <div className="flex items-center gap-3">
+              <span className="rounded-lg bg-blue-50 border border-blue-200 px-2.5 py-1 font-mono text-xs font-bold text-[#0A36FF]">
                 Step {stepIndex + 1} of {simResult.steps.length}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-                  disabled={stepIndex === 0}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                  Previous Step
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setStepIndex((i) => Math.min(simResult.steps.length - 1, i + 1))
-                  }
-                  disabled={isFinalStep}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-40 transition-colors"
-                >
-                  Next Step
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setStepIndex(0)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Reset
-                </button>
-              </div>
+              </span>
+              <span className="text-xs text-slate-500 hidden sm:inline">
+                {currentSnapshot.explanation.title}
+              </span>
             </div>
 
-            {/* Section 7: Simple Visual Representation */}
-            <ProcessFlowDiagram
-              processNames={config.processNames}
-              resourceNames={config.resourceNames}
-              snapshot={currentSnapshot}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+                disabled={stepIndex === 0}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                Previous Step
+              </button>
 
-            {/* Step Breakdown Card */}
-            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <h3 className="text-base font-semibold text-slate-900">
+              <button
+                type="button"
+                onClick={() =>
+                  setStepIndex((i) => Math.min(simResult.steps.length - 1, i + 1))
+                }
+                disabled={isFinalStep}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0A36FF] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-40 transition-colors"
+              >
+                Next Step
+                <ChevronRight className="h-4 w-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setStepIndex(0)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset
+              </button>
+            </div>
+          </div>
+
+          {/* Visual Flowchart + Step Breakdown */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-7">
+              <ProcessFlowDiagram
+                processNames={config.processNames}
+                resourceNames={config.resourceNames}
+                snapshot={currentSnapshot}
+                allSteps={simResult.steps}
+                currentStepIndex={stepIndex}
+              />
+            </div>
+
+            <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 className="text-sm font-bold text-slate-900">
                   {currentSnapshot.explanation.title}
                 </h3>
-                <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs font-semibold text-slate-700">
+                <span className="font-mono text-xs font-semibold text-[#0A36FF]">
                   Work = {formatVector(currentSnapshot.work)}
                 </span>
               </div>
 
-              <p className="text-sm text-slate-700 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 {currentSnapshot.explanation.summary}
               </p>
 
-              {/* Process Details Grid */}
               {currentSnapshot.currentProcessIndex !== null && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                    <span className="text-slate-500 block">Process Checked</span>
+                <div className="grid grid-cols-2 gap-2.5 text-xs">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
+                    <span className="text-slate-500 block">Process</span>
                     <span className="font-mono text-sm font-bold text-slate-900">
                       {config.processNames[currentSnapshot.currentProcessIndex]}
                     </span>
                   </div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                    <span className="text-slate-500 block">Process Need</span>
-                    <span className="font-mono text-sm font-bold text-blue-700">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
+                    <span className="text-slate-500 block">Need</span>
+                    <span className="font-mono text-sm font-bold text-[#0A36FF]">
                       {formatVector(simResult.needMatrix[currentSnapshot.currentProcessIndex])}
                     </span>
                   </div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
                     <span className="text-slate-500 block">Available / Work</span>
                     <span className="font-mono text-sm font-bold text-slate-900">
                       {formatVector(currentSnapshot.previousWork)}
                     </span>
                   </div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
                     <span className="text-slate-500 block">Can Execute?</span>
                     <span
                       className={`font-semibold text-sm ${
@@ -482,13 +463,12 @@ export const SimulationPage: React.FC = () => {
                 </div>
               )}
 
-              {/* Element-wise Need <= Work check */}
               {currentSnapshot.explanation.comparisons.length > 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="space-y-1.5">
                   {currentSnapshot.explanation.comparisons.map((cmp) => (
                     <div
                       key={`cmp-${cmp.resourceIndex}`}
-                      className={`flex items-center justify-between rounded-lg border px-3 py-2 font-mono text-xs ${
+                      className={`flex items-center justify-between rounded-xl border px-3 py-2 font-mono text-xs ${
                         cmp.satisfied
                           ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                           : 'border-red-200 bg-red-50 text-red-800'
@@ -513,29 +493,27 @@ export const SimulationPage: React.FC = () => {
                 </div>
               )}
 
-              {/* Released Resources & Updated Work */}
               {currentSnapshot.explanation.oldWork &&
                 currentSnapshot.explanation.releasedAllocation &&
                 currentSnapshot.explanation.newWork && (
-                  <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-xs space-y-1">
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs space-y-1">
                     <div className="font-semibold text-emerald-900">
-                      Resources Released &amp; Updated Available / Work:
+                      Resources Released &amp; Updated Work:
                     </div>
                     <div className="font-mono text-emerald-800">
-                      Old Work {formatVector(currentSnapshot.explanation.oldWork)} + Released{' '}
-                      {formatVector(currentSnapshot.explanation.releasedAllocation)} = Updated Work{' '}
+                      {formatVector(currentSnapshot.explanation.oldWork)} +{' '}
+                      {formatVector(currentSnapshot.explanation.releasedAllocation)} ={' '}
                       <strong>{formatVector(currentSnapshot.explanation.newWork)}</strong>
                     </div>
                   </div>
                 )}
 
-              {/* Safe Sequence Progress */}
               <div className="pt-2 border-t border-slate-100 text-xs text-slate-600 flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-slate-700">Safe Sequence so far:</span>
+                <span className="font-semibold text-slate-700">Safe Sequence:</span>
                 {currentSnapshot.safeSequence.length === 0 ? (
-                  <span className="italic text-slate-500">None yet</span>
+                  <span className="italic text-slate-400">None yet</span>
                 ) : (
-                  <span className="font-mono font-semibold text-blue-700">
+                  <span className="font-mono font-semibold text-[#0A36FF]">
                     {currentSnapshot.safeSequence
                       .map((idx) => config.processNames[idx])
                       .join(' → ')}
@@ -543,82 +521,82 @@ export const SimulationPage: React.FC = () => {
                 )}
               </div>
             </div>
+          </div>
 
-            {/* Section 6: Final Result Section */}
-            {isFinalStep && (
-              <div
-                className={`rounded-xl border p-6 shadow-xs ${
-                  simResult.isSafe
-                    ? 'border-emerald-300 bg-emerald-50'
-                    : 'border-red-300 bg-red-50'
-                }`}
-              >
-                <div className="flex items-start gap-3.5">
-                  <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
+          {/* Final Result Banner */}
+          {isFinalStep && (
+            <div
+              className={`rounded-2xl border p-6 shadow-xs ${
+                simResult.isSafe
+                  ? 'border-emerald-300 bg-emerald-50'
+                  : 'border-red-300 bg-red-50'
+              }`}
+            >
+              <div className="flex items-start gap-3.5">
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                    simResult.isSafe
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : 'bg-red-100 text-red-700'
+                  }`}
+                >
+                  {simResult.isSafe ? (
+                    <ShieldCheck className="h-6 w-6" />
+                  ) : (
+                    <ShieldAlert className="h-6 w-6" />
+                  )}
+                </div>
+
+                <div className="space-y-1.5">
+                  <span
+                    className={`inline-block rounded-md px-2.5 py-0.5 text-xs font-bold tracking-wide ${
                       simResult.isSafe
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-red-100 text-red-700'
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-red-600 text-white'
                     }`}
                   >
-                    {simResult.isSafe ? (
-                      <ShieldCheck className="h-6 w-6" />
-                    ) : (
-                      <ShieldAlert className="h-6 w-6" />
-                    )}
-                  </div>
+                    {simResult.isSafe ? 'SAFE STATE' : 'UNSAFE STATE'}
+                  </span>
 
-                  <div className="space-y-1.5">
-                    <span
-                      className={`inline-block rounded-md px-2.5 py-0.5 text-xs font-bold tracking-wide ${
-                        simResult.isSafe
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-red-600 text-white'
-                      }`}
-                    >
-                      {simResult.isSafe ? 'SAFE STATE' : 'UNSAFE STATE'}
-                    </span>
-
-                    {simResult.isSafe ? (
-                      <>
-                        <p className="text-sm text-emerald-900">
-                          All {config.processNames.length} processes completed safely! Valid safe
-                          sequence:{' '}
-                          <strong className="font-mono">
-                            {simResult.safeSequenceNames.join(' → ')}
-                          </strong>
-                        </p>
-                        <p className="text-xs text-emerald-800">
-                          Completed processes: {simResult.safeSequenceNames.join(', ')}.
-                        </p>
-                      </>
-                    ) : (
-                      <>
-                        <p className="text-sm text-red-900">
-                          No safe sequence exists. Unfinished process
-                          {simResult.unfinishedProcessNames.length > 1 ? 'es' : ''}:{' '}
-                          <strong className="font-mono">
-                            {simResult.unfinishedProcessNames.join(', ')}
-                          </strong>
-                          .
-                        </p>
-                        <p className="text-xs text-red-800">
-                          With Available / Work ={' '}
-                          <code className="font-mono font-semibold">
-                            {formatVector(simResult.finalWork)}
-                          </code>
-                          , none of the remaining processes have{' '}
-                          <code className="font-mono">Need &lt;= Work</code> for all resource types.
-                        </p>
-                      </>
-                    )}
-                  </div>
+                  {simResult.isSafe ? (
+                    <>
+                      <p className="text-sm text-emerald-900">
+                        All {config.processNames.length} processes completed safely! Valid safe
+                        sequence:{' '}
+                        <strong className="font-mono">
+                          {simResult.safeSequenceNames.join(' → ')}
+                        </strong>
+                      </p>
+                      <p className="text-xs text-emerald-800">
+                        Completed processes: {simResult.safeSequenceNames.join(', ')}.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm text-red-900">
+                        No safe sequence exists. Unfinished process
+                        {simResult.unfinishedProcessNames.length > 1 ? 'es' : ''}:{' '}
+                        <strong className="font-mono">
+                          {simResult.unfinishedProcessNames.join(', ')}
+                        </strong>
+                        .
+                      </p>
+                      <p className="text-xs text-red-800">
+                        With Available / Work ={' '}
+                        <code className="font-mono font-semibold">
+                          {formatVector(simResult.finalWork)}
+                        </code>
+                        , none of the remaining processes satisfy{' '}
+                        <code className="font-mono">Need &lt;= Work</code> for all resource types.
+                      </p>
+                    </>
+                  )}
                 </div>
               </div>
-            )}
-          </div>
-        )}
-      </section>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 };

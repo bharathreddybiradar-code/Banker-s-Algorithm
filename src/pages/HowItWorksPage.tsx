@@ -62,24 +62,24 @@ export const HowItWorksPage: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="space-y-10 py-4">
-      <div className="border-b border-slate-200 pb-5">
+    <div className="space-y-8">
+      <div>
         <h1 className="text-2xl font-bold text-slate-900">How Banker&apos;s Algorithm Works</h1>
-        <p className="text-sm text-slate-600 mt-1">
+        <p className="text-sm text-slate-500 mt-1">
           A beginner-friendly guide to deadlock avoidance in five straightforward steps.
         </p>
       </div>
 
       {/* 5 Simple Steps */}
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-slate-900">The Algorithm in 5 Simple Steps</h2>
-        <div className="space-y-3">
+      <section className="space-y-3">
+        <h2 className="text-base font-bold text-slate-900">The Algorithm in 5 Simple Steps</h2>
+        <div className="grid grid-cols-1 gap-3">
           {ALGORITHM_STEPS.map((item) => (
             <div
               key={item.step}
-              className="flex items-start gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+              className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 font-mono text-sm font-bold text-blue-700">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0A36FF] font-mono text-sm font-bold text-white">
                 {item.step}
               </span>
               <div>
@@ -92,29 +92,29 @@ export const HowItWorksPage: React.FC = () => {
       </section>
 
       {/* Core Terms */}
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-slate-900">Key Concepts Explained</h2>
+      <section className="space-y-3">
+        <h2 className="text-base font-bold text-slate-900">Key Concepts Explained</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {KEY_CONCEPTS.map((c) => (
             <div
               key={c.term}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-1.5"
+              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-1.5"
             >
-              <h3 className="text-sm font-semibold text-blue-700">{c.term}</h3>
+              <h3 className="text-sm font-bold text-[#0A36FF]">{c.term}</h3>
               <p className="text-sm text-slate-600 leading-relaxed">{c.explanation}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-6 py-4 shadow-xs">
         <span className="text-sm text-slate-700">
           Try these 5 steps interactively with the sample data.
         </span>
         <button
           type="button"
           onClick={() => navigate('/simulation')}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0A36FF] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors"
         >
           Open Simulation <ArrowRight className="h-3.5 w-3.5" />
         </button>
