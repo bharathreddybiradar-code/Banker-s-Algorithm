@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   AlertCircle,
   Calculator,
@@ -24,9 +25,21 @@ import { createDefaultConfig, resizeSystemConfig } from '../algorithms/simulatio
 import { SafetySimulationResult, SystemConfig } from '../algorithms/simulationTypes';
 import { MatrixTable } from '../components/MatrixTable';
 import { ProcessFlowDiagram } from '../components/ProcessFlowDiagram';
-import { SAMPLE_CONFIG } from '../data/sampleData';
+import { SAMPLE_CONFIG, UNSAFE_SAMPLE_CONFIG } from '../data/sampleData';
+
+type NavAction =
+  | 'load-sample'
+  | 'calculate-need'
+  | 'start-simulation'
+  | 'focus-processes'
+  | 'focus-resources';
 
 export const SimulationPage: React.FC = () => {
+  const location = useLocation();
+  const processInputRef = useRef<HTMLInputElement | null>(null);
+  const resourceInputRef = useRef<HTMLInputElement | null>(null);
+  const simulationSectionRef = useRef<HTMLElement | null>(null);
+
   const [config, setConfig] = useState<SystemConfig>(() => ({
     ...SAMPLE_CONFIG,
     processNames: [...SAMPLE_CONFIG.processNames],
@@ -41,6 +54,42 @@ export const SimulationPage: React.FC = () => {
   const [stepIndex, setStepIndex] = useState(0);
 
   const validation = useMemo(() => validateSystemConfig(config), [config]);
+
+  useEffect(() => {
+    const action = (location.state as { action?: NavAction } | null)?.action;
+    if (!action) return;
+
+    if (action === 'load-sample') {
+      setConfig({
+        ...SAMPLE_CONFIG,
+        processNames: [...SAMPLE_CONFIG.processNames],
+        resourceNames: [...SAMPLE_CONFIG.resourceNames],
+        allocation: SAMPLE_CONFIG.allocation.map((r) => [...r]),
+        max: SAMPLE_CONFIG.max.map((r) => [...r]),
+        available: [...SAMPLE_CONFIG.available],
+      });
+      setNeedNotice('Loaded the standard 5-process, 3-resource sample dataset.');
+      setSimResult(null);
+      setStepIndex(0);
+    } else if (action === 'calculate-need') {
+      const val = validateSystemConfig(config);
+      if (val.valid) {
+        setNeedNotice(
+          `Need calculated using Need = Maximum - Allocation (e.g., ${config.processNames[0]} Resource ${config.resourceNames[0]}: ${config.max[0][0]} - ${config.allocation[0][0]} = ${val.computedNeed[0][0]}).`
+        );
+      }
+    } else if (action === 'start-simulation') {
+      const targetConfig = validateSystemConfig(config).valid ? config : SAMPLE_CONFIG;
+      setSimResult(runBankerSafetyAlgorithm(targetConfig));
+      setStepIndex(0);
+    } else if (action === 'focus-processes') {
+      processInputRef.current?.focus();
+    } else if (action === 'focus-resources') {
+      resourceInputRef.current?.focus();
+    }
+    // Only trigger when location.key changes from navigation
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
 
   const pCount = config.processNames.length;
   const rCount = config.resourceNames.length;
@@ -76,6 +125,19 @@ export const SimulationPage: React.FC = () => {
       available: [...SAMPLE_CONFIG.available],
     });
     setNeedNotice('Loaded the standard 5-process, 3-resource sample dataset.');
+    clearSimulation();
+  };
+
+  const handleLoadUnsafeData = () => {
+    setConfig({
+      ...UNSAFE_SAMPLE_CONFIG,
+      processNames: [...UNSAFE_SAMPLE_CONFIG.processNames],
+      resourceNames: [...UNSAFE_SAMPLE_CONFIG.resourceNames],
+      allocation: UNSAFE_SAMPLE_CONFIG.allocation.map((r) => [...r]),
+      max: UNSAFE_SAMPLE_CONFIG.max.map((r) => [...r]),
+      available: [...UNSAFE_SAMPLE_CONFIG.available],
+    });
+    setNeedNotice('Loaded the 2-process Unsafe State example (Available = [0, 0]).');
     clearSimulation();
   };
 
@@ -166,6 +228,15 @@ export const SimulationPage: React.FC = () => {
 
           <button
             type="button"
+            onClick={handleLoadUnsafeData}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition-colors"
+          >
+            <ShieldAlert className="h-4 w-4 text-red-500" />
+            Load Unsafe Sample
+          </button>
+
+          <button
+            type="button"
             onClick={handleCalculateNeed}
             disabled={!validation.valid}
             className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 disabled:opacity-40 transition-colors"
@@ -206,6 +277,7 @@ export const SimulationPage: React.FC = () => {
               Number of Processes ({MIN_PROCESSES}–{MAX_PROCESSES})
             </label>
             <input
+              ref={processInputRef}
               id="num-processes"
               type="number"
               min={MIN_PROCESSES}
@@ -227,6 +299,7 @@ export const SimulationPage: React.FC = () => {
               Number of Resource Types ({MIN_RESOURCES}–{MAX_RESOURCES})
             </label>
             <input
+              ref={resourceInputRef}
               id="num-resources"
               type="number"
               min={MIN_RESOURCES}
@@ -356,7 +429,7 @@ export const SimulationPage: React.FC = () => {
 
       {/* Simulation & Flowchart Section */}
       {simResult && currentSnapshot && (
-        <section className="space-y-5">
+        <section ref={simulationSectionRef} className="space-y-5">
           {/* Controls Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 shadow-xs">
             <div className="flex items-center gap-3">
@@ -411,6 +484,7 @@ export const SimulationPage: React.FC = () => {
                 snapshot={currentSnapshot}
                 allSteps={simResult.steps}
                 currentStepIndex={stepIndex}
+                onJumpToStep={(idx) => setStepIndex(idx)}
               />
             </div>
 

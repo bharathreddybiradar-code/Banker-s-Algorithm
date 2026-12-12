@@ -65,7 +65,7 @@ export const DesktopRail: React.FC = () => {
 
       <button
         type="button"
-        onClick={() => navigate('/simulation')}
+        onClick={() => navigate('/simulation', { state: { action: 'start-simulation' } })}
         title="Quick Start Simulation"
         aria-label="Quick Start Simulation"
         className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-blue-600 hover:bg-blue-50 transition-colors"

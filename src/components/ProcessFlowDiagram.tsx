@@ -9,6 +9,7 @@ interface ProcessFlowDiagramProps {
   snapshot: SimulationStepSnapshot;
   allSteps: SimulationStepSnapshot[];
   currentStepIndex: number;
+  onJumpToStep?: (stepIdx: number) => void;
 }
 
 export const ProcessFlowDiagram: React.FC<ProcessFlowDiagramProps> = ({
@@ -17,6 +18,7 @@ export const ProcessFlowDiagram: React.FC<ProcessFlowDiagramProps> = ({
   snapshot,
   allSteps,
   currentStepIndex,
+  onJumpToStep,
 }) => {
   const [view, setView] = useState<'flowchart' | 'trace'>('flowchart');
 
@@ -141,9 +143,11 @@ export const ProcessFlowDiagram: React.FC<ProcessFlowDiagramProps> = ({
         ) : (
           <div className="max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white divide-y divide-slate-100">
             {allSteps.slice(0, currentStepIndex + 1).map((step) => (
-              <div
+              <button
                 key={`trace-${step.stepIndex}`}
-                className={`px-4 py-2.5 text-xs flex items-center justify-between gap-3 ${
+                type="button"
+                onClick={() => onJumpToStep?.(step.stepIndex)}
+                className={`w-full text-left px-4 py-2.5 text-xs flex items-center justify-between gap-3 hover:bg-blue-50/50 transition-colors ${
                   step.stepIndex === currentStepIndex ? 'bg-blue-50/70' : ''
                 }`}
               >
@@ -156,7 +160,7 @@ export const ProcessFlowDiagram: React.FC<ProcessFlowDiagramProps> = ({
                 <span className="font-mono text-slate-500 shrink-0">
                   Work {formatVector(step.work)}
                 </span>
-              </div>
+              </button>
             ))}
           </div>
         )}

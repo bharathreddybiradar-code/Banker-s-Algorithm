@@ -100,7 +100,7 @@ export const HomePage: React.FC = () => {
           </div>
           <button
             type="button"
-            onClick={() => navigate('/simulation')}
+            onClick={() => navigate('/simulation', { state: { action: 'load-sample' } })}
             className="flex w-full items-center justify-between border-t border-slate-100 bg-slate-50 px-5 py-3 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
           >
             <span>Try Sample Data</span>
@@ -123,7 +123,7 @@ export const HomePage: React.FC = () => {
           </div>
           <button
             type="button"
-            onClick={() => navigate('/simulation')}
+            onClick={() => navigate('/simulation', { state: { action: 'calculate-need' } })}
             className="flex w-full items-center justify-between border-t border-slate-100 bg-slate-50 px-5 py-3 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
           >
             <span>Calculate Need</span>
@@ -230,7 +230,7 @@ export const HomePage: React.FC = () => {
           <div className="grid grid-cols-2 gap-4 flex-1">
             <button
               type="button"
-              onClick={() => navigate('/simulation')}
+              onClick={() => navigate('/simulation', { state: { action: 'focus-processes' } })}
               className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:border-blue-300 transition-colors flex flex-col items-center justify-center gap-2 text-center"
             >
               <Cpu className="h-5 w-5 text-slate-600" />
@@ -240,7 +240,7 @@ export const HomePage: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => navigate('/simulation')}
+              onClick={() => navigate('/simulation', { state: { action: 'focus-resources' } })}
               className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:border-blue-300 transition-colors flex flex-col items-center justify-center gap-2 text-center"
             >
               <Layers className="h-5 w-5 text-slate-600" />
@@ -250,7 +250,7 @@ export const HomePage: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => navigate('/simulation')}
+              onClick={() => navigate('/simulation', { state: { action: 'start-simulation' } })}
               className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:border-blue-300 transition-colors flex flex-col items-center justify-center gap-2 text-center"
             >
               <ShieldCheck className="h-5 w-5 text-slate-600" />
@@ -271,7 +271,7 @@ export const HomePage: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => navigate('/simulation')}
+            onClick={() => navigate('/simulation', { state: { action: 'start-simulation' } })}
             className="w-full rounded-2xl bg-[#0A36FF] px-6 py-4 text-sm font-bold text-white shadow-xs hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
           >
             <Play className="h-4 w-4" />
