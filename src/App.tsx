@@ -1,33 +1,25 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { SidebarLayout } from './components/layout/SidebarLayout';
-import { SimulatorProvider } from './context/SimulatorContext';
-import { AboutPage } from './pages/AboutPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { HistoryPage } from './pages/HistoryPage';
-import { LearnPage } from './pages/LearnPage';
-import { QuizPage } from './pages/QuizPage';
-import { ResourceRequestPage } from './pages/ResourceRequestPage';
-import { SimulatorPage } from './pages/SimulatorPage';
+import { Navbar } from './components/Navbar';
+import { HomePage } from './pages/HomePage';
+import { HowItWorksPage } from './pages/HowItWorksPage';
+import { SimulationPage } from './pages/SimulationPage';
 
 export const App: React.FC = () => {
   return (
-    <SimulatorProvider>
-      <BrowserRouter basename={import.meta.env.BASE_URL}>
-        <SidebarLayout>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <div className="min-h-screen bg-white text-slate-900 flex flex-col">
+        <Navbar />
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
           <Routes>
-            <Route path="/" element={<DashboardPage />} />
-            <Route path="/learn" element={<LearnPage />} />
-            <Route path="/simulator" element={<SimulatorPage />} />
-            <Route path="/request" element={<ResourceRequestPage />} />
-            <Route path="/quiz" element={<QuizPage />} />
-            <Route path="/history" element={<HistoryPage />} />
-            <Route path="/about" element={<AboutPage />} />
+            <Route path="/" element={<HomePage />} />
+            <Route path="/simulation" element={<SimulationPage />} />
+            <Route path="/how-it-works" element={<HowItWorksPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </SidebarLayout>
-      </BrowserRouter>
-    </SimulatorProvider>
+        </main>
+      </div>
+    </BrowserRouter>
   );
 };
 

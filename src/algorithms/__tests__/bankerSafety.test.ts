@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { runBankerSafetyAlgorithm } from '../bankerSafety';
 import { SystemConfig } from '../simulationTypes';
-import { PRESET_EXAMPLES } from '../../data/presets';
+import { SAMPLE_CONFIG, UNSAFE_SAMPLE_CONFIG } from '../../data/sampleData';
 
 describe('bankerSafety', () => {
   it('1. solves the classic safe configuration with sequence P1 -> P3 -> P4 -> P0 -> P2', () => {
-    const classic = PRESET_EXAMPLES[0].config;
+    const classic = SAMPLE_CONFIG;
     const originalAllocSnapshot = JSON.stringify(classic.allocation);
 
     const result = runBankerSafetyAlgorithm(classic);
@@ -24,7 +24,7 @@ describe('bankerSafety', () => {
   });
 
   it('2. detects the unsafe configuration and identifies unfinished processes', () => {
-    const unsafe = PRESET_EXAMPLES[1].config;
+    const unsafe = UNSAFE_SAMPLE_CONFIG;
     const result = runBankerSafetyAlgorithm(unsafe);
     expect(result.isSafe).toBe(false);
     expect(result.safeSequenceNames).toEqual([]);
@@ -150,7 +150,7 @@ describe('bankerSafety', () => {
   });
 
   it('8. produces immutable step snapshots so Previous Step preserves exact prior state', () => {
-    const classic = PRESET_EXAMPLES[0].config;
+    const classic = SAMPLE_CONFIG;
     const res = runBankerSafetyAlgorithm(classic);
     expect(res.steps[0].work).toEqual([3, 3, 2]);
     expect(res.steps[0].safeSequence).toEqual([]);
@@ -162,7 +162,7 @@ describe('bankerSafety', () => {
   });
 
   it('9. supports interactive choice of eligible process via chosenOrder', () => {
-    const classic = PRESET_EXAMPLES[0].config;
+    const classic = SAMPLE_CONFIG;
     // After P1 and P3 execute (Work=[7,4,3]), both P4 [4,3,1] and P0 [7,4,3] are eligible.
     // Force P0 as the 3rd executed process instead of P4.
     const res = runBankerSafetyAlgorithm(classic, { chosenOrder: [1, 3, 0] });

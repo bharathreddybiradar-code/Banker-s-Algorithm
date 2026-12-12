@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { calculateNeedMatrix, validateSystemConfig } from '../matrixValidation';
 import { resizeSystemConfig, switchResourceInputMode } from '../simulationEngine';
 import { SystemConfig } from '../simulationTypes';
-import { PRESET_EXAMPLES } from '../../data/presets';
+import { SAMPLE_CONFIG, UNSAFE_SAMPLE_CONFIG } from '../../data/sampleData';
 
 describe('matrixValidation', () => {
   it('calculates Need = Max - Allocation accurately', () => {
@@ -21,7 +21,7 @@ describe('matrixValidation', () => {
   });
 
   it('validates the classic safe configuration', () => {
-    const classic = PRESET_EXAMPLES[0].config;
+    const classic = SAMPLE_CONFIG;
     const res = validateSystemConfig(classic);
     expect(res.valid).toBe(true);
     expect(res.errors).toHaveLength(0);
@@ -108,7 +108,7 @@ describe('matrixValidation', () => {
   });
 
   it('computes Available = Total - Allocated in total mode and rejects over-allocation', () => {
-    const base = PRESET_EXAMPLES[0].config;
+    const base = SAMPLE_CONFIG;
     const totalMode = switchResourceInputMode(base, 'total');
     expect(totalMode.resourceInputMode).toBe('total');
     expect(totalMode.totalResources).toEqual([10, 5, 7]);
@@ -129,7 +129,7 @@ describe('matrixValidation', () => {
   });
 
   it('preserves existing entered values when resizing dimensions', () => {
-    const base = PRESET_EXAMPLES[1].config; // 2x2
+    const base = UNSAFE_SAMPLE_CONFIG; // 2x2
     const expanded = resizeSystemConfig(base, 4, 3);
     expect(expanded.processNames).toEqual(['P0', 'P1', 'P2', 'P3']);
     expect(expanded.resourceNames).toEqual(['A', 'B', 'C']);
